@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#1e293b" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Hardware Stock Manager</title>
+  <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
       --bg: #f1f5f9;
@@ -628,7 +630,7 @@
 
     let state = loadState();
     let activeCategory = 'ALL';
-    let currentQtyAction = null; // { itemId, mode: 'sell' | 'add' }
+    let currentQtyAction = null;
     let toastTimer = null;
 
     function loadState() {
@@ -732,7 +734,6 @@
       const q = searchEl.value.trim().toLowerCase();
       document.getElementById('clearSearchBtn').style.display = q ? 'block' : 'none';
 
-      // Build categories dynamically
       const cats = ['ALL', 'LOW_ONLY', ...new Set(state.items.map(i => i.category).filter(Boolean))];
       const chipsHtml = cats.map(c => {
         const label = c === 'ALL' ? 'All Items' : c === 'LOW_ONLY' ? '🔴 Low Stock' : c;
@@ -749,7 +750,6 @@
         return hay.includes(q);
       });
 
-      // Sort critical & low items first when viewing all
       filtered.sort((a, b) => {
         const rank = { critical: 0, low: 1, ok: 2 };
         return rank[getStatus(a)] - rank[getStatus(b)];
@@ -1074,6 +1074,13 @@
     }
 
     renderAll();
+
+    // Register Offline Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
