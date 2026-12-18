@@ -415,12 +415,6 @@
     .detail-val { font-size: 16px; font-weight: 800; }
     .detail-lbl { font-size: 10px; color: var(--muted); font-weight: 600; margin-top: 2px; }
 
-    .detail-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr auto;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
     .detail-tabs {
       display: flex;
       gap: 6px;
@@ -470,7 +464,7 @@
       line-height: 1.4;
     }
 
-    /* Toast Undo */
+    /* Toast Undo + Cross */
     .toast {
       position: fixed;
       bottom: 76px;
@@ -478,11 +472,11 @@
       transform: translateX(-50%);
       background: #0f172a;
       color: #fff;
-      padding: 11px 14px;
+      padding: 10px 12px;
       border-radius: 12px;
       display: none;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       z-index: 60;
       width: calc(100% - 20px);
       max-width: 500px;
@@ -491,6 +485,12 @@
       font-size: 13px;
     }
     .toast.show { display: flex; }
+    .toast-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
     .toast-undo {
       background: #38bdf8;
       color: #0f172a;
@@ -499,6 +499,20 @@
       border-radius: 8px;
       font-weight: 800;
       cursor: pointer;
+    }
+    .toast-close {
+      background: #334155;
+      color: #e2e8f0;
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .history-item {
@@ -567,7 +581,7 @@
       </div>
 
       <div class="chips" id="categoryChips"></div>
-      <div class="table-hint">💡 Tap any item name to see full Add/Remove date history</div>
+      <div class="table-hint">💡 Tap any item name to view when &amp; how much was added or removed</div>
       <div id="stockList"></div>
     </section>
 
@@ -624,7 +638,7 @@
     </button>
   </nav>
 
-  <!-- Add / Remove Stock Modal (No Preset Numbers + Custom Date) -->
+  <!-- Add / Remove Stock Modal -->
   <div id="qtyModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
@@ -647,7 +661,7 @@
     </div>
   </div>
 
-  <!-- Item Detail & Date Ledger Modal -->
+  <!-- Item Detail & Date Ledger Modal (View-Only History) -->
   <div id="detailModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
@@ -671,12 +685,6 @@
           <div class="detail-val" style="color:var(--red)" id="detailRemoved">0</div>
           <div class="detail-lbl">Total Removed</div>
         </div>
-      </div>
-
-      <div class="detail-actions">
-        <button class="btn-full btn-green" style="margin:0; padding:10px;" onclick="detailQuickAction('add')">+ Add</button>
-        <button class="btn-full btn-red" style="margin:0; padding:10px;" onclick="detailQuickAction('sell')">− Minus</button>
-        <button class="btn-full btn-slate" style="margin:0; padding:10px 14px;" onclick="detailEditAction()">✏️ Edit</button>
       </div>
 
       <div class="detail-tabs">
@@ -710,16 +718,13 @@
         </div>
         <div class="form-group">
           <label>Category</label>
-          <select id="itemCategory" class="form-control">
-            <option value="Nails">Nails</option>
-            <option value="Nuts & Bolts">Nuts & Bolts</option>
-            <option value="Screws">Screws</option>
-            <option value="Pipes & Fittings">Pipes & Fittings</option>
-            <option value="Electrical">Electrical</option>
-            <option value="Tools">Tools</option>
-            <option value="Other">Other</option>
-          </select>
+          <select id="itemCategory" class="form-control" onchange="onCategorySelectChange()"></select>
         </div>
+      </div>
+
+      <div class="form-group" id="customCategoryGroup" style="display:none;">
+        <label>New Category Name *</label>
+        <input type="text" id="itemCustomCategory" class="form-control" placeholder="Enter new category name" />
       </div>
 
       <div class="form-row">
@@ -752,14 +757,18 @@
     </div>
   </div>
 
-  <!-- Toast Undo -->
+  <!-- Toast Undo + Close Cross -->
   <div id="toast" class="toast">
-    <span id="toastMsg">Updated</span>
-    <button id="toastUndoBtn" class="toast-undo" onclick="undoLast()">UNDO</button>
+    <span id="toastMsg" style="flex:1;">Updated</span>
+    <div class="toast-actions">
+      <button id="toastUndoBtn" class="toast-undo" onclick="undoLast()">UNDO</button>
+      <button class="toast-close" title="Close" onclick="hideToast()">✕</button>
+    </div>
   </div>
 
   <script>
     const STORAGE_KEY = 'hardware_stock_register_v1';
+    const BASE_CATEGORIES = ['Nails', 'Nuts & Bolts', 'Screws', 'Pipes & Fittings', 'Electrical', 'Tools'];
 
     const DEFAULT_DATA = {
       items: [
@@ -770,7 +779,8 @@
         { id: '5', name: 'Wood Screw', size: '1.5 inch', category: 'Screws', stock: 8, unit: 'box', min: 5, totalSold: 4 },
         { id: '6', name: 'PVC Insulation Tape', size: 'Black', category: 'Electrical', stock: 4, unit: 'roll', min: 10, totalSold: 16 }
       ],
-      history: []
+      history: [],
+      customCategories: []
     };
 
     let state = loadState();
@@ -787,7 +797,8 @@
         const parsed = JSON.parse(raw);
         return {
           items: Array.isArray(parsed.items) ? parsed.items : [],
-          history: Array.isArray(parsed.history) ? parsed.history : []
+          history: Array.isArray(parsed.history) ? parsed.history : [],
+          customCategories: Array.isArray(parsed.customCategories) ? parsed.customCategories : []
         };
       } catch (e) {
         return JSON.parse(JSON.stringify(DEFAULT_DATA));
@@ -798,6 +809,62 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
+    }
+
+    function getAllCategories() {
+      const list = [];
+      const seen = new Set();
+      const pushUnique = (c) => {
+        const trimmed = String(c || '').trim();
+        if (!trimmed || trimmed === '__OTHER__') return;
+        const lower = trimmed.toLowerCase();
+        if (!seen.has(lower)) {
+          seen.add(lower);
+          list.push(trimmed);
+        }
+      };
+
+      BASE_CATEGORIES.forEach(pushUnique);
+      (state.customCategories || []).forEach(pushUnique);
+      (state.items || []).forEach(i => pushUnique(i.category));
+      return list;
+    }
+
+    function ensureCategorySaved(catName) {
+      const trimmed = String(catName || '').trim();
+      if (!trimmed) return 'Nails';
+      const existing = getAllCategories().find(c => c.toLowerCase() === trimmed.toLowerCase());
+      if (existing) return existing;
+      if (!Array.isArray(state.customCategories)) state.customCategories = [];
+      state.customCategories.push(trimmed);
+      return trimmed;
+    }
+
+    function populateCategorySelect(selectedCat) {
+      const sel = document.getElementById('itemCategory');
+      const cats = getAllCategories();
+      sel.innerHTML = cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('') +
+        `<option value="__OTHER__">+ Other (Add New Category)</option>`;
+
+      if (selectedCat && cats.includes(selectedCat)) {
+        sel.value = selectedCat;
+      } else if (cats.length > 0) {
+        sel.value = cats[0];
+      }
+      document.getElementById('customCategoryGroup').style.display = 'none';
+      document.getElementById('itemCustomCategory').value = '';
+    }
+
+    function onCategorySelectChange() {
+      const val = document.getElementById('itemCategory').value;
+      const grp = document.getElementById('customCategoryGroup');
+      if (val === '__OTHER__') {
+        grp.style.display = 'block';
+        setTimeout(() => document.getElementById('itemCustomCategory').focus(), 50);
+      } else {
+        grp.style.display = 'none';
+        document.getElementById('itemCustomCategory').value = '';
+      }
     }
 
     function esc(str) {
@@ -1086,7 +1153,12 @@
       toastTimer = setTimeout(() => toast.classList.remove('show'), 5000);
     }
 
-    /* Item Detail & Ledger View */
+    function hideToast() {
+      clearTimeout(toastTimer);
+      document.getElementById('toast').classList.remove('show');
+    }
+
+    /* Item Detail & Ledger View (View-Only) */
     function openItemDetail(itemId) {
       activeDetailItemId = itemId;
       detailFilter = 'all';
@@ -1169,17 +1241,6 @@
       `;
     }
 
-    function detailQuickAction(mode) {
-      if (!activeDetailItemId) return;
-      openQtyModal(activeDetailItemId, mode);
-    }
-
-    function detailEditAction() {
-      if (!activeDetailItemId) return;
-      closeModal('detailModal');
-      openItemModal(activeDetailItemId);
-    }
-
     /* Add / Edit Item Modal */
     function openItemModal(itemId = null) {
       const isEdit = Boolean(itemId);
@@ -1195,14 +1256,14 @@
         if (!item) return;
         document.getElementById('itemName').value = item.name;
         document.getElementById('itemSize').value = item.size || '';
-        document.getElementById('itemCategory').value = item.category || 'Other';
+        populateCategorySelect(item.category);
         document.getElementById('itemStock').value = item.stock;
         document.getElementById('itemUnit').value = item.unit || 'pcs';
         document.getElementById('itemMin').value = item.min;
       } else {
         document.getElementById('itemName').value = '';
         document.getElementById('itemSize').value = '';
-        document.getElementById('itemCategory').value = 'Nails';
+        populateCategorySelect('Nails');
         document.getElementById('itemStock').value = '';
         document.getElementById('itemUnit').value = 'pcs';
         document.getElementById('itemMin').value = '10';
@@ -1210,24 +1271,41 @@
       document.getElementById('itemModal').classList.add('open');
     }
 
-    function duplicateAsNewSize() {
+    function duplicateAsNewSize(selectedCat) {
       const name = document.getElementById('itemName').value.trim() || 'Item';
+      const catToUse = selectedCat || getResolvedCategory(false) || 'Nails';
       document.getElementById('editItemId').value = '';
       document.getElementById('itemModalTitle').textContent = `Add Size: ${name}`;
       document.getElementById('saveMainBtn').textContent = 'Save New Size';
       document.getElementById('saveAndAddSizeBtn').style.display = 'block';
       document.getElementById('duplicateSizeBtn').style.display = 'none';
       document.getElementById('deleteItemBtn').style.display = 'none';
+      populateCategorySelect(catToUse);
       document.getElementById('itemSize').value = '';
       document.getElementById('itemStock').value = '';
       document.getElementById('itemSize').focus();
+    }
+
+    function getResolvedCategory(validateCustom = true) {
+      const selected = document.getElementById('itemCategory').value;
+      if (selected === '__OTHER__') {
+        const customVal = document.getElementById('itemCustomCategory').value.trim();
+        if (!customVal) {
+          if (validateCustom) alert('Please enter the new category name.');
+          return null;
+        }
+        return ensureCategorySaved(customVal);
+      }
+      return selected;
     }
 
     function saveItem(keepOpenForNextSize = false) {
       const id = document.getElementById('editItemId').value;
       const name = document.getElementById('itemName').value.trim();
       const size = document.getElementById('itemSize').value.trim();
-      const category = document.getElementById('itemCategory').value;
+      const category = getResolvedCategory(true);
+      if (!category) return;
+
       const stock = parseFloat(document.getElementById('itemStock').value);
       const unit = document.getElementById('itemUnit').value;
       const minRaw = parseFloat(document.getElementById('itemMin').value);
@@ -1275,7 +1353,7 @@
 
       if (keepOpenForNextSize) {
         showToast(`Saved ${name}${size ? ' (' + size + ')' : ''}! Enter next size.`, false);
-        duplicateAsNewSize();
+        duplicateAsNewSize(category);
       } else {
         closeModal('itemModal');
         showToast(id ? 'Item updated!' : 'New item added!', false);
@@ -1417,7 +1495,8 @@
         version: 1,
         exportedAt: new Date().toISOString(),
         items: state.items,
-        history: state.history
+        history: state.history,
+        customCategories: state.customCategories || []
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -1452,7 +1531,7 @@
               id: String(i.id || (Date.now() + '_' + idx)),
               name: String(i.name).trim(),
               size: String(i.size || '').trim(),
-              category: String(i.category || 'Other'),
+              category: String(i.category || 'Nails').trim(),
               stock: roundNum(Math.max(0, Number(i.stock) || 0)),
               unit: String(i.unit || 'pcs'),
               min: roundNum(Math.max(0, Number(i.min) || 0)),
@@ -1465,8 +1544,10 @@
 
           state = {
             items: cleanItems,
-            history: Array.isArray(parsed.history) ? parsed.history.slice(0, 500) : []
+            history: Array.isArray(parsed.history) ? parsed.history.slice(0, 500) : [],
+            customCategories: Array.isArray(parsed.customCategories) ? parsed.customCategories : []
           };
+          cleanItems.forEach(i => ensureCategorySaved(i.category));
           saveState();
           activeCategory = 'ALL';
           renderAll();
