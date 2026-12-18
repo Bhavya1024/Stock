@@ -389,8 +389,25 @@
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-green { background: var(--green); color: #fff; }
+    .btn-outline-blue { background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe; }
+    .btn-dark { background: #1e293b; color: #fff; }
+    .btn-slate { background: #e2e8f0; color: #0f172a; }
     .btn-danger { background: var(--red-bg); color: var(--red); margin-top: 10px; }
     .btn-whatsapp { background: #16a34a; color: #fff; }
+
+    .backup-card {
+      background: #fff;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .backup-tip {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 4px 0 10px;
+      line-height: 1.4;
+    }
 
     /* Toast Undo */
     .toast {
@@ -493,24 +510,35 @@
 
     <!-- TAB 2: BUY / REORDER LIST -->
     <section id="tab-buy" class="section">
-      <div style="background:#fff; padding:12px; border-radius:12px; border:1px solid var(--border); margin-bottom:10px;">
+      <div class="backup-card">
         <h2 style="margin:0 0 4px; font-size:16px;">🛒 Items to Order</h2>
-        <p style="margin:0 0 10px; font-size:12px; color:var(--muted);">
+        <p class="backup-tip">
           Items appear here automatically when stock drops to or below their alert limit.
         </p>
         <button class="btn-full btn-whatsapp" onclick="shareWhatsApp()">📲 Send Order List on WhatsApp</button>
-        <button class="btn-full" style="background:#e2e8f0; color:#0f172a; margin-top:7px;" onclick="copyOrderList()">📋 Copy List</button>
+        <button class="btn-full btn-slate" onclick="copyOrderList()">📋 Copy List</button>
       </div>
       <div id="buyList"></div>
     </section>
 
     <!-- TAB 3: HISTORY & BACKUP -->
     <section id="tab-history" class="section">
-      <div style="background:#fff; padding:12px; border-radius:12px; border:1px solid var(--border); margin-bottom:10px;">
-        <h2 style="margin:0 0 8px; font-size:16px;">💾 Data & Reports</h2>
+      <div class="backup-card">
+        <h2 style="margin:0 0 4px; font-size:16px;">💾 Backup & Restore</h2>
+        <p class="backup-tip">
+          Save a backup file regularly (or send it to yourself on WhatsApp) so you never lose your stock if you change phones.
+        </p>
+        <button class="btn-full btn-dark" onclick="saveFullBackup()">💾 Save Full Backup File</button>
+        <button class="btn-full btn-outline-blue" onclick="triggerRestoreBackup()">♻️ Restore from Backup File</button>
+        <input type="file" id="restoreFileInput" accept=".json,application/json" style="display:none" onchange="handleRestoreFile(event)" />
+      </div>
+
+      <div class="backup-card">
+        <h2 style="margin:0 0 8px; font-size:16px;">📊 Excel Sheet & Log</h2>
         <button class="btn-full btn-primary" onclick="exportCSV()">📥 Download Excel / CSV Stock Sheet</button>
         <button class="btn-full btn-danger" onclick="clearHistory()">🗑️ Clear Activity Log Only</button>
       </div>
+
       <h3 style="margin:10px 4px 8px; font-size:14px;">Recent Sales & Restocks</h3>
       <div id="historyList"></div>
     </section>
@@ -616,7 +644,9 @@
         <input type="number" step="any" min="0" id="itemMin" class="form-control" placeholder="e.g. 20" />
       </div>
 
-      <button class="btn-full btn-green" onclick="saveItem()">Save Item</button>
+      <button id="saveMainBtn" class="btn-full btn-green" onclick="saveItem(false)">Save Item</button>
+      <button id="saveAndAddSizeBtn" class="btn-full btn-outline-blue" onclick="saveItem(true)">Save &amp; + Add Another Size</button>
+      <button id="duplicateSizeBtn" class="btn-full btn-outline-blue" style="display:none" onclick="duplicateAsNewSize()">+ Add Another Size of This Item</button>
       <button id="deleteItemBtn" class="btn-full btn-danger" style="display:none" onclick="deleteCurrentItem()">Delete This Item</button>
     </div>
   </div>
@@ -926,6 +956,9 @@
       const isEdit = Boolean(itemId);
       document.getElementById('itemModalTitle').textContent = isEdit ? 'Edit Hardware Item' : 'Add Hardware Item';
       document.getElementById('editItemId').value = itemId || '';
+      document.getElementById('saveMainBtn').textContent = isEdit ? 'Save Changes' : 'Save Item';
+      document.getElementById('saveAndAddSizeBtn').style.display = isEdit ? 'none' : 'block';
+      document.getElementById('duplicateSizeBtn').style.display = isEdit ? 'block' : 'none';
       document.getElementById('deleteItemBtn').style.display = isEdit ? 'block' : 'none';
 
       if (isEdit) {
@@ -948,7 +981,20 @@
       document.getElementById('itemModal').classList.add('open');
     }
 
-    function saveItem() {
+    function duplicateAsNewSize() {
+      const name = document.getElementById('itemName').value.trim() || 'Item';
+      document.getElementById('editItemId').value = '';
+      document.getElementById('itemModalTitle').textContent = `Add Size: ${name}`;
+      document.getElementById('saveMainBtn').textContent = 'Save New Size';
+      document.getElementById('saveAndAddSizeBtn').style.display = 'block';
+      document.getElementById('duplicateSizeBtn').style.display = 'none';
+      document.getElementById('deleteItemBtn').style.display = 'none';
+      document.getElementById('itemSize').value = '';
+      document.getElementById('itemStock').value = '';
+      document.getElementById('itemSize').focus();
+    }
+
+    function saveItem(keepOpenForNextSize = false) {
       const id = document.getElementById('editItemId').value;
       const name = document.getElementById('itemName').value.trim();
       const size = document.getElementById('itemSize').value.trim();
@@ -968,7 +1014,7 @@
         }
       } else {
         state.items.unshift({
-          id: Date.now().toString(),
+          id: Date.now().toString() + Math.floor(Math.random() * 1000),
           name, size, category,
           stock: roundNum(stock),
           unit,
@@ -978,9 +1024,15 @@
       }
 
       saveState();
-      closeModal('itemModal');
       renderAll();
-      showToast(id ? 'Item updated!' : 'New item added!', false);
+
+      if (keepOpenForNextSize) {
+        showToast(`Saved ${name}${size ? ' (' + size + ')' : ''}! Enter next size.`, false);
+        duplicateAsNewSize();
+      } else {
+        closeModal('itemModal');
+        showToast(id ? 'Item updated!' : 'New item added!', false);
+      }
     }
 
     function deleteCurrentItem() {
@@ -1111,6 +1163,76 @@
       a.download = `hardware-stock-${new Date().toISOString().slice(0,10)}.csv`;
       a.click();
       URL.revokeObjectURL(url);
+    }
+
+    function saveFullBackup() {
+      const payload = {
+        app: 'hardware-stock-register',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        items: state.items,
+        history: state.history
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hardware-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup saved! Keep it safe or send to WhatsApp.', false);
+    }
+
+    function triggerRestoreBackup() {
+      document.getElementById('restoreFileInput').click();
+    }
+
+    function handleRestoreFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.items)) {
+            alert('This does not look like a valid Shop Stock backup file.');
+            return;
+          }
+
+          const cleanItems = parsed.items
+            .filter(i => i && typeof i.name === 'string' && i.name.trim())
+            .map((i, idx) => ({
+              id: String(i.id || (Date.now() + '_' + idx)),
+              name: String(i.name).trim(),
+              size: String(i.size || '').trim(),
+              category: String(i.category || 'Other'),
+              stock: roundNum(Math.max(0, Number(i.stock) || 0)),
+              unit: String(i.unit || 'pcs'),
+              min: roundNum(Math.max(0, Number(i.min) || 0)),
+              totalSold: roundNum(Math.max(0, Number(i.totalSold) || 0))
+            }));
+
+          if (!confirm(`Restore ${cleanItems.length} item(s) from this backup? Your current list will be replaced.`)) {
+            return;
+          }
+
+          state = {
+            items: cleanItems,
+            history: Array.isArray(parsed.history) ? parsed.history.slice(0, 200) : []
+          };
+          saveState();
+          activeCategory = 'ALL';
+          renderAll();
+          switchTab('stock');
+          showToast(`Restored ${cleanItems.length} items from backup!`, false);
+        } catch (err) {
+          alert('Could not read backup file. Please select a valid .json backup file.');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
     }
 
     renderAll();
