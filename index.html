@@ -3,185 +3,387 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#1e293b" />
+  <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Hardware Stock Manager</title>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Shop Stock Register</title>
   <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
-      --bg: #f1f5f9;
-      --card: #ffffff;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
       --text: #0f172a;
+      --text-secondary: #475569;
       --muted: #64748b;
-      --primary: #2563eb;
-      --green: #16a34a;
-      --green-bg: #dcfce7;
-      --orange: #d97706;
-      --orange-bg: #fef3c7;
-      --red: #dc2626;
-      --red-bg: #fee2e2;
-      --border: #e2e8f0;
+      --border: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.16);
+
+      --brand: #0f172a;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+
+      --rose: #dc2626;
+      --rose-soft: #fef2f2;
+      --rose-border: #fecaca;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.16);
+      --radius-md: 12px;
+      --radius-lg: 16px;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 78px;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 84px;
     }
 
-    /* Header */
-    .header {
-      background: #1e293b;
-      color: #fff;
-      padding: 11px 14px;
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Top App Bar */
+    .topbar {
       position: sticky;
       top: 0;
-      z-index: 20;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
     }
-    .header h1 { margin: 0; font-size: 17px; font-weight: 700; }
-    .header-sub { font-size: 11px; color: #cbd5e1; margin-top: 1px; }
-    .btn-add-top {
-      background: #22c55e;
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--brand);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+      line-height: 1.2;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* Desktop Segmented Tabs */
+    .desktop-nav {
+      display: none;
+      background: var(--surface-subtle);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+    .dnav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+    .dnav-btn:hover { color: var(--text); }
+    .dnav-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+    .dnav-count {
+      background: var(--rose);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      line-height: 1.3;
+    }
+
+    .btn-primary-cta {
+      background: var(--brand);
       color: #fff;
       border: none;
-      padding: 8px 12px;
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .container { padding: 8px; max-width: 820px; margin: 0 auto; }
-
-    /* Critical Alert Banner */
-    .alert-banner {
-      background: var(--red);
-      color: #fff;
-      padding: 9px 12px;
+      padding: 9px 14px;
       border-radius: 10px;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
-      box-shadow: 0 3px 10px rgba(220, 38, 38, 0.25);
-    }
-    .alert-banner strong { font-size: 14px; display: block; }
-    .alert-banner span { font-size: 11px; opacity: 0.92; }
-    .alert-pill {
-      background: #fff;
-      color: var(--red);
-      font-weight: 800;
-      padding: 4px 9px;
-      border-radius: 999px;
-      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.1s ease, background 0.15s ease;
       white-space: nowrap;
     }
+    .btn-primary-cta:hover { background: #1e293b; }
+    .btn-primary-cta:active { transform: scale(0.98); }
 
-    /* Compact Summary Row */
-    .stats-row {
+    /* Main Container */
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 14px 12px 24px;
+    }
+
+    /* Alert Strip */
+    .alert-strip {
+      background: var(--rose-soft);
+      border: 1px solid var(--rose-border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .alert-strip:hover { background: #fee2e2; }
+    .alert-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .alert-icon-wrap {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--rose);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .alert-text strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #991b1b;
+    }
+    .alert-text span {
+      font-size: 12px;
+      color: #b91c1c;
+    }
+    .alert-cta {
+      background: var(--rose);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 8px;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Metric Grid */
+    .metrics-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 8px;
+      gap: 8px;
+      margin-bottom: 12px;
     }
-    .stat-box {
-      background: var(--card);
-      padding: 6px 8px;
-      border-radius: 10px;
-      text-align: center;
+    .metric-card {
+      background: var(--surface);
       border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      box-shadow: var(--shadow-sm);
     }
-    .stat-num { font-size: 17px; font-weight: 800; line-height: 1.1; }
-    .stat-label { font-size: 10px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+    .metric-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .metric-value {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-top: 2px;
+      color: var(--text);
+    }
 
-    /* Search & Filter */
-    .search-wrap { position: relative; margin-bottom: 7px; }
+    /* Search & Filter Toolbar */
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      color: var(--muted);
+      pointer-events: none;
+      display: inline-flex;
+    }
     .search-input {
       width: 100%;
-      padding: 10px 36px 10px 12px;
-      border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      font-size: 15px;
-      background: #fff;
+      padding: 10px 36px 10px 38px;
+      border-radius: 11px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 14px;
+      color: var(--text);
       outline: none;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .search-input:focus { border-color: var(--primary); }
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
     .clear-search {
       position: absolute;
       right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: #e2e8f0;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
       border: none;
-      border-radius: 50%;
       width: 24px;
       height: 24px;
-      font-weight: bold;
+      border-radius: 50%;
       cursor: pointer;
       display: none;
+      align-items: center;
+      justify-content: center;
     }
 
+    .chips-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
     .chips {
       display: flex;
       gap: 6px;
       overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 4px;
+      padding: 2px 0;
       scrollbar-width: none;
+      flex: 1;
     }
     .chips::-webkit-scrollbar { display: none; }
     .chip {
-      background: #fff;
-      border: 1px solid var(--border);
-      padding: 5px 11px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      padding: 6px 12px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
-      color: var(--muted);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
     }
-    .chip.active { background: #1e293b; color: #fff; border-color: #1e293b; }
-    .chip.low-chip.active { background: var(--red); border-color: var(--red); }
+    .chip:hover { border-color: #94a3b8; color: var(--text); }
+    .chip.active {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+    .chip.low-chip.active {
+      background: var(--rose);
+      border-color: var(--rose);
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--rose);
+      display: inline-block;
+    }
+    .chip.active .dot { background: #fff; }
 
-    .table-hint {
+    .table-caption {
       font-size: 11px;
       color: var(--muted);
-      margin: 0 2px 5px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
     }
 
-    /* 7-Column Spreadsheet Table */
-    .table-wrap {
-      background: var(--card);
-      border-radius: 12px;
+    /* Data Table */
+    .table-card {
+      background: var(--surface);
       border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
     }
     table.stock-table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 460px;
+      min-width: 500px;
     }
     .stock-table thead th {
-      background: #1e293b;
-      color: #f8fafc;
+      background: #f8fafc;
+      color: var(--muted);
       font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-      padding: 8px 6px;
-      text-align: left;
       font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 10px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
       white-space: nowrap;
     }
     .stock-table thead th.th-right { text-align: right; }
@@ -189,107 +391,176 @@
 
     .stock-table tbody tr {
       border-bottom: 1px solid var(--border);
+      transition: background 0.12s ease;
     }
     .stock-table tbody tr:last-child { border-bottom: none; }
-    .stock-table tbody tr:nth-child(even) { background: #f8fafc; }
-    .stock-table tbody tr.row-low { background: #fffbeb; }
-    .stock-table tbody tr.row-critical { background: #fef2f2; }
+    .stock-table tbody tr:hover { background: #f8fafc; }
+    .stock-table tbody tr.row-low { background: rgba(217, 119, 6, 0.035); }
+    .stock-table tbody tr.row-critical { background: rgba(220, 38, 38, 0.04); }
 
     .stock-table td {
-      padding: 8px 6px;
+      padding: 10px 10px;
       vertical-align: middle;
       font-size: 13px;
-      border-right: 1px solid #f1f5f9;
     }
-    .stock-table td:last-child { border-right: none; }
 
     td.col-cat {
-      border-left: 4px solid var(--green);
-      font-size: 11px;
-      font-weight: 700;
-      color: #475569;
-      white-space: nowrap;
+      position: relative;
+      padding-left: 14px;
       cursor: pointer;
+      white-space: nowrap;
     }
-    tr.row-low td.col-cat { border-left-color: var(--orange); }
-    tr.row-critical td.col-cat { border-left-color: var(--red); }
+    td.col-cat::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 6px;
+      bottom: 6px;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: var(--emerald);
+    }
+    tr.row-low td.col-cat::before { background: var(--amber); }
+    tr.row-critical td.col-cat::before { background: var(--rose); }
+
+    .cat-pill {
+      display: inline-block;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
 
     td.col-name {
-      font-weight: 700;
+      font-weight: 600;
       color: var(--text);
       cursor: pointer;
-      min-width: 105px;
+      min-width: 120px;
     }
-    .name-link {
-      text-decoration: underline;
-      text-decoration-color: #cbd5e1;
-      text-underline-offset: 2px;
+    .name-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
+    .name-chevron {
+      color: #94a3b8;
+      opacity: 0.7;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    tr:hover .name-chevron { opacity: 1; transform: translateX(2px); color: var(--accent); }
 
     td.col-size {
-      color: var(--primary);
-      font-weight: 600;
-      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      font-size: 12.5px;
       cursor: pointer;
       white-space: nowrap;
+    }
+    .size-tag {
+      background: var(--accent-soft);
+      color: #1d4ed8;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
     }
 
     td.col-stock {
       text-align: right;
       white-space: nowrap;
-      font-weight: 800;
+    }
+    .stock-val {
       font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
     }
-    .tbl-unit {
+    .stock-unit {
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 500;
       color: var(--muted);
+      margin-left: 2px;
     }
-    .tbl-pill {
-      display: inline-block;
-      margin-left: 3px;
-      font-size: 9px;
-      font-weight: 800;
-      padding: 1px 4px;
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
       border-radius: 999px;
       text-transform: uppercase;
-      vertical-align: middle;
+      letter-spacing: 0.03em;
     }
-    .pill-low { background: var(--orange-bg); color: var(--orange); }
-    .pill-crit { background: var(--red-bg); color: var(--red); }
+    .badge-low { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+    .badge-crit { background: var(--rose-soft); color: var(--rose); border: 1px solid var(--rose-border); }
 
     td.col-btn {
       text-align: center;
-      padding: 5px 4px;
-      width: 42px;
+      padding: 6px 4px;
+      width: 44px;
     }
-    .tbtn {
-      border: none;
-      border-radius: 8px;
+    .icon-btn {
+      border: 1px solid transparent;
+      border-radius: 9px;
+      width: 34px;
       height: 32px;
-      min-width: 34px;
       cursor: pointer;
-      font-weight: 800;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      transition: transform 0.1s ease, background 0.15s ease;
     }
-    .tbtn-add { background: #dcfce7; color: #15803d; font-size: 18px; }
-    .tbtn-sell { background: #fee2e2; color: #b91c1c; font-size: 18px; }
-    .tbtn-edit { background: #f1f5f9; color: #475569; font-size: 13px; }
-    .tbtn-buy-add { background: #dcfce7; color: #15803d; padding: 0 10px; font-size: 12px; }
+    .icon-btn:active { transform: scale(0.94); }
+    .btn-add-cell {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border-color: var(--emerald-border);
+    }
+    .btn-add-cell:hover { background: #d1fae5; }
+    .btn-sell-cell {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border-color: var(--rose-border);
+    }
+    .btn-sell-cell:hover { background: #fee2e2; }
+    .btn-edit-cell {
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      border-color: var(--border);
+    }
+    .btn-edit-cell:hover { background: #e2e8f0; color: var(--text); }
 
-    /* Bottom Nav */
+    .btn-restock-sm {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    /* Mobile Bottom Navigation */
     .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: #fff;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border-top: 1px solid var(--border);
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      padding: 6px 0 9px;
+      padding: 6px 0 max(10px, env(safe-area-inset-bottom));
       z-index: 30;
     }
     .nav-btn {
@@ -298,32 +569,147 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      font-size: 12px;
+      gap: 3px;
+      font-size: 11px;
       font-weight: 600;
       color: var(--muted);
       cursor: pointer;
-      position: relative;
-      padding: 3px;
+      padding: 4px;
     }
-    .nav-btn.active { color: var(--primary); }
-    .nav-icon { font-size: 19px; margin-bottom: 1px; }
+    .nav-btn.active { color: var(--brand); }
+    .nav-icon-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
     .nav-badge {
       position: absolute;
-      top: 0;
-      right: 26%;
-      background: var(--red);
+      top: -5px;
+      right: -10px;
+      background: var(--rose);
       color: #fff;
       font-size: 10px;
-      font-weight: 800;
-      padding: 1px 6px;
+      font-weight: 700;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
       border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff;
     }
 
-    /* Modals */
+    /* Cards in Buy / History Tabs */
+    .panel-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .panel-card h2 {
+      margin: 0 0 4px;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .panel-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 0 0 12px;
+      line-height: 1.45;
+    }
+    .btn-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn-full {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 6px;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .btn-full:active { transform: scale(0.99); }
+    .btn-dark { background: var(--brand); color: #fff; }
+    .btn-dark:hover { background: #1e293b; }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-emerald:hover { background: #047857; }
+    .btn-rose { background: var(--rose); color: #fff; }
+    .btn-rose:hover { background: #b91c1c; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-outline { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+    .btn-outline:hover { background: var(--surface-subtle); }
+    .btn-outline-accent { background: var(--accent-soft); color: #1d4ed8; border-color: #bfdbfe; }
+    .btn-danger-soft { background: var(--rose-soft); color: var(--rose); border-color: var(--rose-border); margin-top: 10px; }
+
+    /* Activity List */
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin: 14px 4px 8px;
+    }
+    .activity-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .activity-row {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .activity-row:last-child { border-bottom: none; }
+    .act-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .act-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .act-dot-add { background: var(--emerald-soft); color: var(--emerald); }
+    .act-dot-sell { background: var(--rose-soft); color: var(--rose); }
+    .act-title { font-size: 13.5px; font-weight: 600; color: var(--text); }
+    .act-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    /* Modals / Bottom Sheets */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(3px);
       display: none;
       align-items: flex-end;
       justify-content: center;
@@ -331,107 +717,115 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: #fff;
+      background: var(--surface);
       width: 100%;
-      max-width: 640px;
+      max-width: 500px;
       border-radius: 20px 20px 0 0;
-      padding: 18px 16px 24px;
+      padding: 10px 18px 24px;
       max-height: 90vh;
       overflow-y: auto;
-      animation: slideUp 0.18s ease-out;
+      box-shadow: var(--shadow-lg);
+      animation: sheetUp 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    @keyframes slideUp {
-      from { transform: translateY(40px); opacity: 0; }
+    @keyframes sheetUp {
+      from { transform: translateY(32px); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
+    }
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      margin: 0 auto 12px;
     }
     .modal-head {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
     }
-    .modal-head h2 { margin: 0; font-size: 18px; }
+    .modal-head h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
     .btn-close {
-      background: #f1f5f9;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
       border: none;
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
-      font-size: 18px;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
+    .btn-close:hover { background: #e2e8f0; color: var(--text); }
 
     .form-group { margin-bottom: 12px; }
     .form-group label {
       display: block;
-      font-size: 13px;
-      font-weight: 700;
+      font-size: 12px;
+      font-weight: 600;
       margin-bottom: 5px;
-      color: #334155;
+      color: var(--text-secondary);
     }
     .form-control {
       width: 100%;
-      padding: 12px;
+      padding: 11px 12px;
       border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      font-size: 16px;
-      background: #fff;
+      border: 1px solid var(--border-strong);
+      font-size: 15px;
+      color: var(--text);
+      background: var(--surface);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .form-control:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    .btn-full {
-      width: 100%;
-      padding: 13px;
-      border-radius: 12px;
-      border: none;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-      margin-top: 6px;
-    }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-green { background: var(--green); color: #fff; }
-    .btn-red { background: var(--red); color: #fff; }
-    .btn-outline-blue { background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe; }
-    .btn-dark { background: #1e293b; color: #fff; }
-    .btn-slate { background: #e2e8f0; color: #0f172a; }
-    .btn-danger { background: var(--red-bg); color: var(--red); margin-top: 10px; }
-    .btn-whatsapp { background: #16a34a; color: #fff; }
-
-    /* Item Detail Modal */
+    /* Item Detail Stats & Ledger */
     .detail-stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
     .detail-box {
-      background: #f8fafc;
+      background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px;
+      border-radius: 11px;
+      padding: 9px 6px;
       text-align: center;
     }
-    .detail-val { font-size: 16px; font-weight: 800; }
-    .detail-lbl { font-size: 10px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+    .detail-val { font-size: 15px; font-weight: 700; }
+    .detail-lbl { font-size: 10.5px; color: var(--muted); font-weight: 600; margin-top: 2px; }
 
-    .detail-tabs {
+    .segmented {
       display: flex;
-      gap: 6px;
-      margin-bottom: 8px;
+      background: var(--surface-subtle);
+      padding: 3px;
+      border-radius: 10px;
+      margin-bottom: 10px;
     }
     .dtab {
       flex: 1;
       padding: 7px;
       border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #f8fafc;
+      border: none;
+      background: transparent;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--muted);
       cursor: pointer;
     }
-    .dtab.active { background: #1e293b; color: #fff; border-color: #1e293b; }
+    .dtab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
 
     table.ledger-table {
       width: 100%;
@@ -441,253 +835,328 @@
     .ledger-table th {
       text-align: left;
       font-size: 11px;
+      font-weight: 600;
       color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
       border-bottom: 1px solid var(--border);
-      padding: 6px 4px;
+      padding: 7px 6px;
     }
     .ledger-table td {
-      padding: 8px 4px;
-      border-bottom: 1px solid #f1f5f9;
+      padding: 9px 6px;
+      border-bottom: 1px solid var(--border);
     }
+    .ledger-table tr:last-child td { border-bottom: none; }
 
-    .backup-card {
-      background: #fff;
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      margin-bottom: 10px;
-    }
-    .backup-tip {
-      font-size: 12px;
-      color: var(--muted);
-      margin: 4px 0 10px;
-      line-height: 1.4;
-    }
-
-    /* Toast Undo + Cross */
+    /* Toast */
     .toast {
       position: fixed;
-      bottom: 76px;
+      bottom: 82px;
       left: 50%;
       transform: translateX(-50%);
       background: #0f172a;
-      color: #fff;
-      padding: 10px 12px;
+      color: #f8fafc;
+      padding: 10px 12px 10px 14px;
       border-radius: 12px;
       display: none;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       z-index: 60;
-      width: calc(100% - 20px);
-      max-width: 500px;
+      width: calc(100% - 24px);
+      max-width: 460px;
       justify-content: space-between;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+      box-shadow: var(--shadow-lg);
       font-size: 13px;
     }
     .toast.show { display: flex; }
-    .toast-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
+    .toast-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .toast-undo {
       background: #38bdf8;
       color: #0f172a;
       border: none;
-      padding: 6px 11px;
-      border-radius: 8px;
-      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
       cursor: pointer;
     }
     .toast-close {
-      background: #334155;
+      background: rgba(255,255,255,0.12);
       color: #e2e8f0;
       border: none;
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
-      font-size: 13px;
-      font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
     }
+    .toast-close:hover { background: rgba(255,255,255,0.22); }
 
-    .history-item {
-      background: #fff;
-      padding: 10px 12px;
-      border-radius: 10px;
-      margin-bottom: 6px;
-      border: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
     .empty-state {
       text-align: center;
-      padding: 28px 16px;
+      padding: 36px 16px;
       color: var(--muted);
-      background: #fff;
-      border-radius: 12px;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
       border: 1px solid var(--border);
-      font-size: 14px;
+      font-size: 13.5px;
     }
+
     .section { display: none; }
     .section.active { display: block; }
+
+    /* Desktop Enhancements */
+    @media (min-width: 768px) {
+      body { padding-bottom: 32px; }
+      .desktop-nav { display: inline-flex; }
+      .bottom-nav { display: none; }
+      .container { padding: 20px 16px 32px; }
+      .panel-grid { grid-template-columns: 1fr 1fr; }
+      .modal-backdrop { align-items: center; padding: 16px; }
+      .modal {
+        border-radius: 18px;
+        padding: 20px 22px 24px;
+        animation: modalFade 0.16s ease-out;
+      }
+      .sheet-handle { display: none; }
+      .toast { bottom: 24px; }
+    }
+    @keyframes modalFade {
+      from { transform: scale(0.97); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
   </style>
 </head>
 <body>
 
-  <header class="header">
-    <div>
-      <h1>🔧 Shop Stock Register</h1>
-      <div class="header-sub">Hardware & Fasteners</div>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Stock Register</h1>
+          <div class="brand-sub">Hardware Inventory</div>
+        </div>
+      </div>
+
+      <nav class="desktop-nav" aria-label="Primary">
+        <button class="dnav-btn active" id="dnav-stock" onclick="switchTab('stock')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9Z"/><path d="m3 9 2.45-4.9A2 2 0 0 1 7.24 3h9.52a2 2 0 0 1 1.8 1.1L21 9"/><path d="M12 3v6"/></svg>
+          Stock
+        </button>
+        <button class="dnav-btn" id="dnav-buy" onclick="switchTab('buy')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+          Buy List
+          <span class="dnav-count" id="dnavBuyBadge" style="display:none">0</span>
+        </button>
+        <button class="dnav-btn" id="dnav-history" onclick="switchTab('history')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+          History & Backup
+        </button>
+      </nav>
+
+      <button class="btn-primary-cta" onclick="openItemModal()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Item
+      </button>
     </div>
-    <button class="btn-add-top" onclick="openItemModal()">+ New Item</button>
   </header>
 
   <main class="container">
     <!-- TAB 1: STOCK -->
     <section id="tab-stock" class="section active">
-      <div id="alertBanner" class="alert-banner" style="display:none" onclick="switchTab('buy')">
-        <div>
-          <strong id="alertTitle">⚠️ Items Running Low!</strong>
-          <span>Tap here to see your Buy / Order List</span>
+      <div id="alertBanner" class="alert-strip" style="display:none" onclick="switchTab('buy')">
+        <div class="alert-left">
+          <div class="alert-icon-wrap">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <div class="alert-text">
+            <strong id="alertTitle">Items running low</strong>
+            <span>Review items below minimum threshold</span>
+          </div>
         </div>
-        <div class="alert-pill" id="alertCount">0</div>
-      </div>
-
-      <div class="stats-row">
-        <div class="stat-box">
-          <div class="stat-num" id="statTotal">0</div>
-          <div class="stat-label">Total Items</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-num" style="color: var(--red)" id="statLow">0</div>
-          <div class="stat-label">Low / Out</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-num" style="color: var(--primary)" id="statSoldToday">0</div>
-          <div class="stat-label">Removed Today</div>
+        <div class="alert-cta">
+          <span id="alertCount">0</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </div>
       </div>
 
-      <div class="search-wrap">
-        <input type="text" id="searchInput" class="search-input" placeholder="Search category, name, or size..." oninput="renderStock()" />
-        <button id="clearSearchBtn" class="clear-search" onclick="clearSearch()">✕</button>
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-label">Total Items</div>
+          <div class="metric-value tabular" id="statTotal">0</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Low / Out</div>
+          <div class="metric-value tabular" style="color: var(--rose)" id="statLow">0</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Removed Today</div>
+          <div class="metric-value tabular" style="color: var(--accent)" id="statSoldToday">0</div>
+        </div>
       </div>
 
-      <div class="chips" id="categoryChips"></div>
-      <div class="table-hint">💡 Tap any item name to view when &amp; how much was added or removed</div>
+      <div class="toolbar">
+        <div class="search-box">
+          <span class="search-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </span>
+          <input type="text" id="searchInput" class="search-input" placeholder="Search by category, name, or size..." oninput="renderStock()" />
+          <button id="clearSearchBtn" class="clear-search" onclick="clearSearch()" aria-label="Clear search">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <div class="chips-row">
+          <div class="chips" id="categoryChips"></div>
+        </div>
+      </div>
+
+      <div class="table-caption">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        Tap any row's category, name, or size to view its date-wise log
+      </div>
       <div id="stockList"></div>
     </section>
 
     <!-- TAB 2: BUY / REORDER LIST -->
     <section id="tab-buy" class="section">
-      <div class="backup-card">
-        <h2 style="margin:0 0 4px; font-size:16px;">🛒 Items to Order</h2>
-        <p class="backup-tip">
-          Items appear here automatically when stock drops to or below their alert limit.
-        </p>
-        <button class="btn-full btn-whatsapp" onclick="shareWhatsApp()">📲 Send Order List on WhatsApp</button>
-        <button class="btn-full btn-slate" onclick="copyOrderList()">📋 Copy List</button>
+      <div class="panel-card" style="margin-bottom:12px;">
+        <h2>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+          Reorder List
+        </h2>
+        <p class="panel-desc">Items automatically appear here when current stock falls to or below their alert limit.</p>
+        <div class="btn-row-2">
+          <button class="btn-full btn-emerald" style="margin-top:0;" onclick="shareWhatsApp()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4 20-7Z"/></svg>
+            Send on WhatsApp
+          </button>
+          <button class="btn-full btn-outline" style="margin-top:0;" onclick="copyOrderList()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            Copy List
+          </button>
+        </div>
       </div>
       <div id="buyList"></div>
     </section>
 
     <!-- TAB 3: HISTORY & BACKUP -->
     <section id="tab-history" class="section">
-      <div class="backup-card">
-        <h2 style="margin:0 0 4px; font-size:16px;">💾 Backup & Restore</h2>
-        <p class="backup-tip">
-          Save a backup file regularly (or send it to yourself on WhatsApp) so you never lose your stock if you change phones.
-        </p>
-        <button class="btn-full btn-dark" onclick="saveFullBackup()">💾 Save Full Backup File</button>
-        <button class="btn-full btn-outline-blue" onclick="triggerRestoreBackup()">♻️ Restore from Backup File</button>
-        <input type="file" id="restoreFileInput" accept=".json,application/json" style="display:none" onchange="handleRestoreFile(event)" />
+      <div class="panel-grid">
+        <div class="panel-card">
+          <h2>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Backup & Restore
+          </h2>
+          <p class="panel-desc">Save a backup file regularly (or send it to yourself on WhatsApp) so you never lose your inventory.</p>
+          <button class="btn-full btn-dark" style="margin-top:0;" onclick="saveFullBackup()">Save Full Backup (.json)</button>
+          <button class="btn-full btn-outline-accent" onclick="triggerRestoreBackup()">Restore from Backup</button>
+          <input type="file" id="restoreFileInput" accept=".json,application/json" style="display:none" onchange="handleRestoreFile(event)" />
+        </div>
+
+        <div class="panel-card">
+          <h2>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+            Export & Maintenance
+          </h2>
+          <p class="panel-desc">Download your current inventory for Excel/Google Sheets, or clear old activity entries.</p>
+          <button class="btn-full btn-accent" style="margin-top:0;" onclick="exportCSV()">Download Excel / CSV Sheet</button>
+          <button class="btn-full btn-danger-soft" onclick="clearHistory()">Clear Activity Log Only</button>
+        </div>
       </div>
 
-      <div class="backup-card">
-        <h2 style="margin:0 0 8px; font-size:16px;">📊 Excel Sheet & Log</h2>
-        <button class="btn-full btn-primary" onclick="exportCSV()">📥 Download Excel / CSV Stock Sheet</button>
-        <button class="btn-full btn-danger" onclick="clearHistory()">🗑️ Clear Activity Log Only</button>
-      </div>
-
-      <h3 style="margin:10px 4px 8px; font-size:14px;">All Recent Activity</h3>
+      <div class="section-label">Recent Activity</div>
       <div id="historyList"></div>
     </section>
   </main>
 
-  <!-- Bottom Navigation -->
-  <nav class="bottom-nav">
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Mobile Navigation">
     <button class="nav-btn active" id="nav-stock" onclick="switchTab('stock')">
-      <span class="nav-icon">📦</span>
+      <span class="nav-icon-wrap">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9Z"/><path d="m3 9 2.45-4.9A2 2 0 0 1 7.24 3h9.52a2 2 0 0 1 1.8 1.1L21 9"/><path d="M12 3v6"/></svg>
+      </span>
       <span>Stock</span>
     </button>
     <button class="nav-btn" id="nav-buy" onclick="switchTab('buy')">
-      <span class="nav-icon">🛒</span>
+      <span class="nav-icon-wrap">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+        <span class="nav-badge" id="navBuyBadge" style="display:none">0</span>
+      </span>
       <span>Buy List</span>
-      <span class="nav-badge" id="navBuyBadge" style="display:none">0</span>
     </button>
     <button class="nav-btn" id="nav-history" onclick="switchTab('history')">
-      <span class="nav-icon">📜</span>
+      <span class="nav-icon-wrap">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+      </span>
       <span>History</span>
     </button>
   </nav>
 
   <!-- Add / Remove Stock Modal -->
-  <div id="qtyModal" class="modal-backdrop">
+  <div id="qtyModal" class="modal-backdrop" onclick="backdropClose(event, 'qtyModal')">
     <div class="modal">
+      <div class="sheet-handle"></div>
       <div class="modal-head">
-        <h2 id="qtyModalTitle">Update Stock</h2>
-        <button class="btn-close" onclick="closeModal('qtyModal')">✕</button>
+        <div>
+          <h2 id="qtyModalTitle">Update Stock</h2>
+          <div id="qtyModalSubtitle" style="color:var(--muted); font-size:13px; margin-top:2px;"></div>
+        </div>
+        <button class="btn-close" onclick="closeModal('qtyModal')" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
-      <div id="qtyModalSubtitle" style="color:var(--muted); font-size:14px; margin-bottom:12px;"></div>
 
       <div class="form-group">
-        <label id="qtyInputLabel">Quantity:</label>
-        <input type="number" step="any" min="0.01" id="qtyInput" class="form-control" placeholder="Enter quantity" />
+        <label id="qtyInputLabel">Quantity</label>
+        <input type="number" step="any" min="0.01" id="qtyInput" class="form-control tabular" placeholder="Enter quantity" onkeydown="if(event.key==='Enter') confirmQtyChange()" />
       </div>
 
       <div class="form-group">
-        <label>Date:</label>
-        <input type="date" id="qtyDate" class="form-control" />
+        <label>Date</label>
+        <input type="date" id="qtyDate" class="form-control tabular" />
       </div>
 
-      <button id="qtyConfirmBtn" class="btn-full btn-primary" onclick="confirmQtyChange()">Confirm</button>
+      <button id="qtyConfirmBtn" class="btn-full btn-dark" onclick="confirmQtyChange()">Confirm</button>
     </div>
   </div>
 
-  <!-- Item Detail & Date Ledger Modal (View-Only History) -->
-  <div id="detailModal" class="modal-backdrop">
+  <!-- Item Detail & Date Ledger Modal (View-Only) -->
+  <div id="detailModal" class="modal-backdrop" onclick="backdropClose(event, 'detailModal')">
     <div class="modal">
+      <div class="sheet-handle"></div>
       <div class="modal-head">
         <div>
           <h2 id="detailTitle">Item Details</h2>
-          <div id="detailSub" style="font-size:12px; color:var(--muted); margin-top:2px;"></div>
+          <div id="detailSub" style="font-size:12.5px; color:var(--muted); margin-top:2px;"></div>
         </div>
-        <button class="btn-close" onclick="closeModal('detailModal')">✕</button>
+        <button class="btn-close" onclick="closeModal('detailModal')" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
 
       <div class="detail-stats">
         <div class="detail-box">
-          <div class="detail-val" id="detailStock">0</div>
+          <div class="detail-val tabular" id="detailStock">0</div>
           <div class="detail-lbl">Current Left</div>
         </div>
         <div class="detail-box">
-          <div class="detail-val" style="color:var(--green)" id="detailAdded">0</div>
+          <div class="detail-val tabular" style="color:var(--emerald)" id="detailAdded">0</div>
           <div class="detail-lbl">Total Added</div>
         </div>
         <div class="detail-box">
-          <div class="detail-val" style="color:var(--red)" id="detailRemoved">0</div>
+          <div class="detail-val tabular" style="color:var(--rose)" id="detailRemoved">0</div>
           <div class="detail-lbl">Total Removed</div>
         </div>
       </div>
 
-      <div class="detail-tabs">
+      <div class="segmented">
         <button class="dtab active" id="dtab-all" onclick="setDetailFilter('all')">All</button>
         <button class="dtab" id="dtab-add" onclick="setDetailFilter('add')">Added Only</button>
         <button class="dtab" id="dtab-sell" onclick="setDetailFilter('sell')">Removed Only</button>
@@ -698,11 +1167,14 @@
   </div>
 
   <!-- Add / Edit Item Modal -->
-  <div id="itemModal" class="modal-backdrop">
+  <div id="itemModal" class="modal-backdrop" onclick="backdropClose(event, 'itemModal')">
     <div class="modal">
+      <div class="sheet-handle"></div>
       <div class="modal-head">
         <h2 id="itemModalTitle">Add Hardware Item</h2>
-        <button class="btn-close" onclick="closeModal('itemModal')">✕</button>
+        <button class="btn-close" onclick="closeModal('itemModal')" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
 
       <input type="hidden" id="editItemId" />
@@ -730,7 +1202,7 @@
       <div class="form-row">
         <div class="form-group">
           <label>Current Stock *</label>
-          <input type="number" step="any" min="0" id="itemStock" class="form-control" placeholder="Enter quantity" />
+          <input type="number" step="any" min="0" id="itemStock" class="form-control tabular" placeholder="Enter quantity" />
         </div>
         <div class="form-group">
           <label>Unit</label>
@@ -746,29 +1218,38 @@
       </div>
 
       <div class="form-group">
-        <label>Low Stock Alert At (Turns Red/Yellow below this)</label>
-        <input type="number" step="any" min="0" id="itemMin" class="form-control" placeholder="Enter alert limit" />
+        <label>Low Stock Alert At (flags item below this)</label>
+        <input type="number" step="any" min="0" id="itemMin" class="form-control tabular" placeholder="Enter alert limit" />
       </div>
 
-      <button id="saveMainBtn" class="btn-full btn-green" onclick="saveItem(false)">Save Item</button>
-      <button id="saveAndAddSizeBtn" class="btn-full btn-outline-blue" onclick="saveItem(true)">Save &amp; + Add Another Size</button>
-      <button id="duplicateSizeBtn" class="btn-full btn-outline-blue" style="display:none" onclick="duplicateAsNewSize()">+ Add Another Size of This Item</button>
-      <button id="deleteItemBtn" class="btn-full btn-danger" style="display:none" onclick="deleteCurrentItem()">Delete This Item</button>
+      <button id="saveMainBtn" class="btn-full btn-dark" onclick="saveItem(false)">Save Item</button>
+      <button id="saveAndAddSizeBtn" class="btn-full btn-outline-accent" onclick="saveItem(true)">Save &amp; Add Another Size</button>
+      <button id="duplicateSizeBtn" class="btn-full btn-outline-accent" style="display:none" onclick="duplicateAsNewSize()">+ Add Another Size of This Item</button>
+      <button id="deleteItemBtn" class="btn-full btn-danger-soft" style="display:none" onclick="deleteCurrentItem()">Delete Item</button>
     </div>
   </div>
 
-  <!-- Toast Undo + Close Cross -->
+  <!-- Toast Undo + Close -->
   <div id="toast" class="toast">
     <span id="toastMsg" style="flex:1;">Updated</span>
     <div class="toast-actions">
-      <button id="toastUndoBtn" class="toast-undo" onclick="undoLast()">UNDO</button>
-      <button class="toast-close" title="Close" onclick="hideToast()">✕</button>
+      <button id="toastUndoBtn" class="toast-undo" onclick="undoLast()">Undo</button>
+      <button class="toast-close" aria-label="Close notification" onclick="hideToast()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
     </div>
   </div>
 
   <script>
     const STORAGE_KEY = 'hardware_stock_register_v1';
     const BASE_CATEGORIES = ['Nails', 'Nuts & Bolts', 'Screws', 'Pipes & Fittings', 'Electrical', 'Tools'];
+
+    const SVG_PLUS = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
+    const SVG_MINUS = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
+    const SVG_EDIT = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>`;
+    const SVG_CHEVRON = `<svg class="name-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`;
+    const SVG_ARROW_UP = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>`;
+    const SVG_ARROW_DOWN = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>`;
 
     const DEFAULT_DATA = {
       items: [
@@ -914,9 +1395,10 @@
 
     function switchTab(tab) {
       document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.nav-btn, .dnav-btn').forEach(b => b.classList.remove('active'));
       document.getElementById('tab-' + tab).classList.add('active');
       document.getElementById('nav-' + tab).classList.add('active');
+      document.getElementById('dnav-' + tab).classList.add('active');
       if (tab === 'buy') renderBuyList();
       if (tab === 'history') renderHistory();
     }
@@ -955,33 +1437,40 @@
       document.getElementById('statSoldToday').textContent = soldTodayCount;
 
       const banner = document.getElementById('alertBanner');
-      const badge = document.getElementById('navBuyBadge');
+      const mobileBadge = document.getElementById('navBuyBadge');
+      const desktopBadge = document.getElementById('dnavBuyBadge');
 
       if (lowItems.length > 0) {
         banner.style.display = 'flex';
         document.getElementById('alertTitle').textContent =
           criticalCount > 0
-            ? `🚨 ${criticalCount} Critical / Out of Stock!`
-            : `⚠️ ${lowItems.length} Item(s) Running Low`;
-        document.getElementById('alertCount').textContent = lowItems.length + ' Low';
-        badge.style.display = 'inline-block';
-        badge.textContent = lowItems.length;
+            ? `${criticalCount} critical or out-of-stock item${criticalCount > 1 ? 's' : ''}`
+            : `${lowItems.length} item${lowItems.length > 1 ? 's' : ''} running low`;
+        document.getElementById('alertCount').textContent = `Order List (${lowItems.length})`;
+
+        mobileBadge.style.display = 'inline-flex';
+        mobileBadge.textContent = lowItems.length;
+        desktopBadge.style.display = 'inline-block';
+        desktopBadge.textContent = lowItems.length;
       } else {
         banner.style.display = 'none';
-        badge.style.display = 'none';
+        mobileBadge.style.display = 'none';
+        desktopBadge.style.display = 'none';
       }
     }
 
     function renderStock() {
       const searchEl = document.getElementById('searchInput');
       const q = searchEl.value.trim().toLowerCase();
-      document.getElementById('clearSearchBtn').style.display = q ? 'block' : 'none';
+      document.getElementById('clearSearchBtn').style.display = q ? 'inline-flex' : 'none';
 
       const cats = ['ALL', 'LOW_ONLY', ...new Set(state.items.map(i => i.category).filter(Boolean))];
       const chipsHtml = cats.map(c => {
-        const label = c === 'ALL' ? 'All Items' : c === 'LOW_ONLY' ? '🔴 Low Stock' : c;
-        const cls = `chip ${c === 'LOW_ONLY' ? 'low-chip' : ''} ${activeCategory === c ? 'active' : ''}`;
-        return `<button class="${cls}" onclick="setCategory('${esc(c)}')">${esc(label)}</button>`;
+        if (c === 'LOW_ONLY') {
+          return `<button class="chip low-chip ${activeCategory === c ? 'active' : ''}" onclick="setCategory('${esc(c)}')"><span class="dot"></span>Low Stock</button>`;
+        }
+        const label = c === 'ALL' ? 'All Items' : c;
+        return `<button class="chip ${activeCategory === c ? 'active' : ''}" onclick="setCategory('${esc(c)}')">${esc(label)}</button>`;
       }).join('');
       document.getElementById('categoryChips').innerHTML = chipsHtml;
 
@@ -1000,44 +1489,49 @@
 
       const listEl = document.getElementById('stockList');
       if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="empty-state">No matching hardware items found.<br>Tap <strong>+ New Item</strong> at the top to add one.</div>`;
+        listEl.innerHTML = `<div class="empty-state">No matching hardware items found.<br>Click <strong>+ New Item</strong> to add inventory.</div>`;
         return;
       }
 
       const rowsHtml = filtered.map(item => {
         const st = getStatus(item);
         const rowCls = st === 'critical' ? 'row-critical' : st === 'low' ? 'row-low' : '';
-        const qtyColor = st === 'critical' ? 'var(--red)' : st === 'low' ? 'var(--orange)' : 'var(--text)';
+        const qtyColor = st === 'critical' ? 'var(--rose)' : st === 'low' ? 'var(--amber)' : 'var(--text)';
         const statusBadge =
-          item.stock <= 0 ? `<span class="tbl-pill pill-crit">OUT</span>` :
-          st === 'critical' ? `<span class="tbl-pill pill-crit">CRIT</span>` :
-          st === 'low' ? `<span class="tbl-pill pill-low">LOW</span>` : '';
+          item.stock <= 0 ? `<span class="status-badge badge-crit">Out</span>` :
+          st === 'critical' ? `<span class="status-badge badge-crit">Crit</span>` :
+          st === 'low' ? `<span class="status-badge badge-low">Low</span>` : '';
 
         return `
           <tr class="${rowCls}">
-            <td class="col-cat" onclick="openItemDetail('${esc(item.id)}')">${esc(item.category)}</td>
+            <td class="col-cat" onclick="openItemDetail('${esc(item.id)}')">
+              <span class="cat-pill">${esc(item.category)}</span>
+            </td>
             <td class="col-name" onclick="openItemDetail('${esc(item.id)}')">
-              <span class="name-link">${esc(item.name)}</span>
+              <span class="name-cell">${esc(item.name)}${SVG_CHEVRON}</span>
             </td>
-            <td class="col-size" onclick="openItemDetail('${esc(item.id)}')">${esc(item.size || '—')}</td>
-            <td class="col-stock" style="color:${qtyColor}">
-              ${roundNum(item.stock)} <span class="tbl-unit">${esc(item.unit)}</span>${statusBadge}
+            <td class="col-size" onclick="openItemDetail('${esc(item.id)}')">
+              ${item.size ? `<span class="size-tag">${esc(item.size)}</span>` : '<span style="color:#94a3b8">—</span>'}
             </td>
-            <td class="col-btn">
-              <button class="tbtn tbtn-add" title="Add Stock" onclick="openQtyModal('${esc(item.id)}', 'add')">+</button>
-            </td>
-            <td class="col-btn">
-              <button class="tbtn tbtn-sell" title="Remove / Sold" onclick="openQtyModal('${esc(item.id)}', 'sell')">−</button>
+            <td class="col-stock tabular">
+              <span class="stock-val" style="color:${qtyColor}">${roundNum(item.stock)}</span>
+              <span class="stock-unit">${esc(item.unit)}</span>${statusBadge}
             </td>
             <td class="col-btn">
-              <button class="tbtn tbtn-edit" title="Edit or Add Size" onclick="openItemModal('${esc(item.id)}')">✏️</button>
+              <button class="icon-btn btn-add-cell" title="Add Stock" onclick="openQtyModal('${esc(item.id)}', 'add')">${SVG_PLUS}</button>
+            </td>
+            <td class="col-btn">
+              <button class="icon-btn btn-sell-cell" title="Remove / Sold" onclick="openQtyModal('${esc(item.id)}', 'sell')">${SVG_MINUS}</button>
+            </td>
+            <td class="col-btn">
+              <button class="icon-btn btn-edit-cell" title="Edit or Add Size" onclick="openItemModal('${esc(item.id)}')">${SVG_EDIT}</button>
             </td>
           </tr>
         `;
       }).join('');
 
       listEl.innerHTML = `
-        <div class="table-wrap">
+        <div class="table-card">
           <table class="stock-table">
             <thead>
               <tr>
@@ -1062,17 +1556,17 @@
       currentQtyAction = { itemId, mode };
 
       const isSell = mode === 'sell';
-      document.getElementById('qtyModalTitle').textContent = isSell ? `Remove / Sold: ${item.name}` : `Add Stock: ${item.name}`;
+      document.getElementById('qtyModalTitle').textContent = isSell ? `Remove: ${item.name}` : `Add Stock: ${item.name}`;
       document.getElementById('qtyModalSubtitle').textContent =
-        `${item.size ? item.size + ' • ' : ''}Currently Left: ${roundNum(item.stock)} ${item.unit}`;
+        `${item.size ? item.size + ' · ' : ''}Currently in stock: ${roundNum(item.stock)} ${item.unit}`;
       document.getElementById('qtyInputLabel').textContent =
-        isSell ? `Quantity to Remove (${item.unit}):` : `Quantity to Add (${item.unit}):`;
+        isSell ? `Quantity to remove (${item.unit})` : `Quantity to add (${item.unit})`;
       document.getElementById('qtyInput').value = '';
       document.getElementById('qtyDate').value = getTodayDateStr();
 
       const btn = document.getElementById('qtyConfirmBtn');
       btn.textContent = isSell ? 'Confirm Remove' : 'Confirm Add';
-      btn.className = `btn-full ${isSell ? 'btn-red' : 'btn-green'}`;
+      btn.className = `btn-full ${isSell ? 'btn-rose' : 'btn-emerald'}`;
 
       document.getElementById('qtyModal').classList.add('open');
       setTimeout(() => document.getElementById('qtyInput').focus(), 120);
@@ -1094,7 +1588,7 @@
       const prevStock = item.stock;
       if (currentQtyAction.mode === 'sell') {
         if (qty > item.stock) {
-          if (!confirm(`You only have ${roundNum(item.stock)} ${item.unit} left. Set stock to 0?`)) return;
+          if (!confirm(`Only ${roundNum(item.stock)} ${item.unit} left in stock. Set remaining stock to 0?`)) return;
         }
         const actualSold = Math.min(qty, item.stock);
         item.stock = roundNum(Math.max(0, item.stock - qty));
@@ -1125,7 +1619,7 @@
       renderAll();
 
       const label = currentQtyAction.mode === 'sell' ? 'Removed' : 'Added';
-      showToast(`${label} ${roundNum(qty)} ${item.unit} of ${item.name} (${formatDateStr(dateStr)}) → Left: ${item.stock}`, true);
+      showToast(`${label} ${roundNum(qty)} ${item.unit} of ${item.name} (${formatDateStr(dateStr)})`, true);
     }
 
     function undoLast() {
@@ -1141,7 +1635,7 @@
       state.history.shift();
       saveState();
       renderAll();
-      showToast('Last action undone!', false);
+      showToast('Last action undone', false);
     }
 
     function showToast(msg, allowUndo) {
@@ -1158,7 +1652,7 @@
       document.getElementById('toast').classList.remove('show');
     }
 
-    /* Item Detail & Ledger View (View-Only) */
+    /* Item Detail & Ledger View */
     function openItemDetail(itemId) {
       activeDetailItemId = itemId;
       detailFilter = 'all';
@@ -1182,7 +1676,7 @@
       document.getElementById('detailTitle').textContent =
         `${item.name}${item.size ? ' (' + item.size + ')' : ''}`;
       document.getElementById('detailSub').textContent =
-        `Category: ${item.category} • Alert below ${roundNum(item.min)} ${item.unit}`;
+        `${item.category} · Alert below ${roundNum(item.min)} ${item.unit}`;
 
       const itemLogs = state.history.filter(h => h.itemId === item.id);
       const totalAdded = roundNum(itemLogs.filter(h => h.type === 'add').reduce((s, h) => s + Number(h.qty || 0), 0));
@@ -1191,7 +1685,7 @@
       const st = getStatus(item);
       const stockEl = document.getElementById('detailStock');
       stockEl.textContent = `${roundNum(item.stock)} ${item.unit}`;
-      stockEl.style.color = st === 'critical' ? 'var(--red)' : st === 'low' ? 'var(--orange)' : 'var(--text)';
+      stockEl.style.color = st === 'critical' ? 'var(--rose)' : st === 'low' ? 'var(--amber)' : 'var(--text)';
 
       document.getElementById('detailAdded').textContent = `+${totalAdded} ${item.unit}`;
       document.getElementById('detailRemoved').textContent = `−${totalRemoved > 0 ? totalRemoved : roundNum(item.totalSold || 0)} ${item.unit}`;
@@ -1206,21 +1700,21 @@
 
       const ledgerEl = document.getElementById('detailLedger');
       if (filteredLogs.length === 0) {
-        ledgerEl.innerHTML = `<div class="empty-state" style="padding:18px;">No add/remove entries recorded for this item yet.</div>`;
+        ledgerEl.innerHTML = `<div class="empty-state" style="padding:20px;">No additions or removals recorded for this item yet.</div>`;
         return;
       }
 
       const rows = filteredLogs.map(h => {
         const isAdd = h.type === 'add';
         const dText = formatDateStr(h.dateStr, h.ts);
-        const noteText = h.note ? ` <span style="color:var(--muted); font-size:11px;">(${esc(h.note)})</span>` : '';
+        const noteText = h.note ? ` <span style="color:var(--muted); font-size:11px; font-weight:500;">(${esc(h.note)})</span>` : '';
         return `
           <tr>
-            <td>${esc(dText)}</td>
-            <td style="font-weight:700; color:${isAdd ? 'var(--green)' : 'var(--red)'}">
+            <td class="tabular" style="color:var(--text-secondary);">${esc(dText)}</td>
+            <td class="tabular" style="font-weight:700; color:${isAdd ? 'var(--emerald)' : 'var(--rose)'}">
               ${isAdd ? '+' : '−'}${roundNum(h.qty)} ${esc(h.unit)}${noteText}
             </td>
-            <td style="text-align:right; color:var(--muted);">
+            <td class="tabular" style="text-align:right; color:var(--muted);">
               ${h.prevStock} → <strong style="color:var(--text)">${h.newStock}</strong>
             </td>
           </tr>
@@ -1232,7 +1726,7 @@
           <thead>
             <tr>
               <th>Date</th>
-              <th>Added / Removed</th>
+              <th>Change</th>
               <th style="text-align:right;">Balance</th>
             </tr>
           </thead>
@@ -1244,12 +1738,12 @@
     /* Add / Edit Item Modal */
     function openItemModal(itemId = null) {
       const isEdit = Boolean(itemId);
-      document.getElementById('itemModalTitle').textContent = isEdit ? 'Edit Hardware Item' : 'Add Hardware Item';
+      document.getElementById('itemModalTitle').textContent = isEdit ? 'Edit Item' : 'New Hardware Item';
       document.getElementById('editItemId').value = itemId || '';
       document.getElementById('saveMainBtn').textContent = isEdit ? 'Save Changes' : 'Save Item';
-      document.getElementById('saveAndAddSizeBtn').style.display = isEdit ? 'none' : 'block';
-      document.getElementById('duplicateSizeBtn').style.display = isEdit ? 'block' : 'none';
-      document.getElementById('deleteItemBtn').style.display = isEdit ? 'block' : 'none';
+      document.getElementById('saveAndAddSizeBtn').style.display = isEdit ? 'none' : 'inline-flex';
+      document.getElementById('duplicateSizeBtn').style.display = isEdit ? 'inline-flex' : 'none';
+      document.getElementById('deleteItemBtn').style.display = isEdit ? 'inline-flex' : 'none';
 
       if (isEdit) {
         const item = state.items.find(i => i.id === itemId);
@@ -1277,7 +1771,7 @@
       document.getElementById('editItemId').value = '';
       document.getElementById('itemModalTitle').textContent = `Add Size: ${name}`;
       document.getElementById('saveMainBtn').textContent = 'Save New Size';
-      document.getElementById('saveAndAddSizeBtn').style.display = 'block';
+      document.getElementById('saveAndAddSizeBtn').style.display = 'inline-flex';
       document.getElementById('duplicateSizeBtn').style.display = 'none';
       document.getElementById('deleteItemBtn').style.display = 'none';
       populateCategorySelect(catToUse);
@@ -1352,11 +1846,11 @@
       renderAll();
 
       if (keepOpenForNextSize) {
-        showToast(`Saved ${name}${size ? ' (' + size + ')' : ''}! Enter next size.`, false);
+        showToast(`Saved ${name}${size ? ' (' + size + ')' : ''}`, false);
         duplicateAsNewSize(category);
       } else {
         closeModal('itemModal');
-        showToast(id ? 'Item updated!' : 'New item added!', false);
+        showToast(id ? 'Item updated' : 'Item added', false);
       }
     }
 
@@ -1368,18 +1862,28 @@
       saveState();
       closeModal('itemModal');
       renderAll();
-      showToast('Item deleted.', false);
+      showToast('Item deleted', false);
     }
 
     function closeModal(id) {
       document.getElementById(id).classList.remove('open');
     }
 
+    function backdropClose(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        ['qtyModal', 'detailModal', 'itemModal'].forEach(closeModal);
+      }
+    });
+
     function renderBuyList() {
       const lowItems = state.items.filter(i => getStatus(i) !== 'ok');
       const el = document.getElementById('buyList');
       if (lowItems.length === 0) {
-        el.innerHTML = `<div class="empty-state">✅ All stocks are healthy!<br>Nothing needs reordering right now.</div>`;
+        el.innerHTML = `<div class="empty-state">All stock levels are healthy. Nothing needs reordering right now.</div>`;
         return;
       }
 
@@ -1387,27 +1891,27 @@
         const st = getStatus(item);
         return `
           <tr class="${st === 'critical' ? 'row-critical' : 'row-low'}">
-            <td class="col-cat" onclick="openItemDetail('${esc(item.id)}')">${esc(item.category)}</td>
-            <td class="col-name" onclick="openItemDetail('${esc(item.id)}')"><span class="name-link">${esc(item.name)}</span></td>
-            <td class="col-size" onclick="openItemDetail('${esc(item.id)}')">${esc(item.size || '—')}</td>
-            <td class="col-stock" style="color:var(--red)">${roundNum(item.stock)} <span class="tbl-unit">${esc(item.unit)}</span></td>
-            <td class="col-btn" style="width:auto;">
-              <button class="tbtn tbtn-buy-add" onclick="openQtyModal('${esc(item.id)}', 'add')">+ Add</button>
+            <td class="col-cat" onclick="openItemDetail('${esc(item.id)}')"><span class="cat-pill">${esc(item.category)}</span></td>
+            <td class="col-name" onclick="openItemDetail('${esc(item.id)}')"><span class="name-cell">${esc(item.name)}${SVG_CHEVRON}</span></td>
+            <td class="col-size" onclick="openItemDetail('${esc(item.id)}')">${item.size ? `<span class="size-tag">${esc(item.size)}</span>` : '—'}</td>
+            <td class="col-stock tabular"><span class="stock-val" style="color:var(--rose)">${roundNum(item.stock)}</span><span class="stock-unit">${esc(item.unit)}</span></td>
+            <td class="col-btn" style="width:auto; text-align:right; padding-right:10px;">
+              <button class="btn-restock-sm" onclick="openQtyModal('${esc(item.id)}', 'add')">${SVG_PLUS} Add</button>
             </td>
           </tr>
         `;
       }).join('');
 
       el.innerHTML = `
-        <div class="table-wrap">
-          <table class="stock-table" style="min-width:380px;">
+        <div class="table-card">
+          <table class="stock-table" style="min-width:420px;">
             <thead>
               <tr>
                 <th>Category</th>
                 <th>Name</th>
                 <th>Size</th>
                 <th class="th-right">Left</th>
-                <th class="th-center">Restock</th>
+                <th class="th-right" style="padding-right:12px;">Restock</th>
               </tr>
             </thead>
             <tbody>${rows}</tbody>
@@ -1420,9 +1924,9 @@
       const lowItems = state.items.filter(i => getStatus(i) !== 'ok');
       if (lowItems.length === 0) return '';
       const lines = lowItems.map((i, idx) =>
-        `${idx + 1}. ${i.name}${i.size ? ' (' + i.size + ')' : ''} — Currently Left: ${roundNum(i.stock)} ${i.unit}`
+        `${idx + 1}. ${i.name}${i.size ? ' (' + i.size + ')' : ''} — Left: ${roundNum(i.stock)} ${i.unit}`
       );
-      return `🛒 *Hardware Stock Order List*\n\n${lines.join('\n')}`;
+      return `*Hardware Stock Order List*\n\n${lines.join('\n')}`;
     }
 
     function shareWhatsApp() {
@@ -1435,7 +1939,7 @@
       const text = getOrderText();
       if (!text) { alert('No low-stock items to copy!'); return; }
       navigator.clipboard?.writeText(text).then(
-        () => showToast('Order list copied!', false),
+        () => showToast('Order list copied to clipboard', false),
         () => alert(text)
       );
     }
@@ -1447,23 +1951,30 @@
         return;
       }
 
-      el.innerHTML = state.history.map((h, idx) => {
+      const rows = state.history.map((h, idx) => {
         const isSell = h.type === 'sell';
         const dStr = formatDateStr(h.dateStr, h.ts);
         return `
-          <div class="history-item">
-            <div>
-              <div style="font-weight:700; font-size:14px;">
-                ${isSell ? '🔴 Removed' : '🟢 Added'} ${h.qty} ${esc(h.unit)} — ${esc(h.itemName)} ${h.itemSize ? `(${esc(h.itemSize)})` : ''}
+          <div class="activity-row">
+            <div class="act-left">
+              <div class="act-dot ${isSell ? 'act-dot-sell' : 'act-dot-add'}">
+                ${isSell ? SVG_ARROW_DOWN : SVG_ARROW_UP}
               </div>
-              <div style="font-size:11px; color:var(--muted); margin-top:2px;">
-                📅 ${esc(dStr)} • Stock: ${h.prevStock} → <strong>${h.newStock}</strong>
+              <div>
+                <div class="act-title">
+                  ${isSell ? 'Removed' : 'Added'} <span class="tabular">${h.qty} ${esc(h.unit)}</span> — ${esc(h.itemName)} ${h.itemSize ? `<span style="color:var(--muted); font-weight:500;">(${esc(h.itemSize)})</span>` : ''}
+                </div>
+                <div class="act-meta tabular">
+                  ${esc(dStr)} · Balance: ${h.prevStock} → <strong style="color:var(--text)">${h.newStock}</strong>
+                </div>
               </div>
             </div>
-            ${idx === 0 ? `<button class="tbtn tbtn-edit" style="width:auto; padding:0 10px; font-size:12px;" onclick="undoLast()">Undo</button>` : ''}
+            ${idx === 0 ? `<button class="btn-outline" style="padding:5px 10px; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer;" onclick="undoLast()">Undo</button>` : ''}
           </div>
         `;
       }).join('');
+
+      el.innerHTML = `<div class="activity-card">${rows}</div>`;
     }
 
     function clearHistory() {
@@ -1505,7 +2016,7 @@
       a.download = `hardware-backup-${getTodayDateStr()}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Backup saved! Keep it safe or send to WhatsApp.', false);
+      showToast('Backup saved! Store it safely or send to WhatsApp.', false);
     }
 
     function triggerRestoreBackup() {
@@ -1521,7 +2032,7 @@
         try {
           const parsed = JSON.parse(e.target.result);
           if (!parsed || !Array.isArray(parsed.items)) {
-            alert('This does not look like a valid Shop Stock backup file.');
+            alert('This does not look like a valid Stock Register backup file.');
             return;
           }
 
@@ -1552,7 +2063,7 @@
           activeCategory = 'ALL';
           renderAll();
           switchTab('stock');
-          showToast(`Restored ${cleanItems.length} items from backup!`, false);
+          showToast(`Restored ${cleanItems.length} items from backup`, false);
         } catch (err) {
           alert('Could not read backup file. Please select a valid .json backup file.');
         } finally {
